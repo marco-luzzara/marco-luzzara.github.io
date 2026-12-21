@@ -70,6 +70,17 @@ Notes:
 - [Commands and Key bindings](https://k9scli.io/topics/commands/)
 - [Integration with Hotkeys](https://k9scli.io/topics/hotkeys/)
 
+### [Dive](https://github.com/wagoodman/dive)
+A tool for exploring a Docker image, layer contents, and discovering ways to shrink the size of your Docker/OCI image.
+
+Install using docker and set the corresponding alias: `alias dive="docker run -ti --rm  -v /var/run/docker.sock:/var/run/docker.sock docker.io/wagoodman/dive"`
+
+### [D4s](https://github.com/jr-k/d4s)
+D4S (pronounced D-Force) brings the power and ergonomics of K9s to the local Docker ecosystem. Stop wrestling with verbose CLI commands and start managing your containers like a pro.
+
+**Note:** Don't install it using Docker otherwise you will not be able to exec into containers.
+
+### [Awesome Docker List](https://github.com/veggiemonk/awesome-docker/blob/master/README.md#terminal)
 
 ## Databases
 
@@ -91,11 +102,50 @@ The Enterprise edition is available for academic purposes.
 > Shave gigabytes off video and audio files in seconds without loss of quality. LosslessCut simply cuts the data stream and directly copies it over.
 
 
-## Web Development
+## Development
 
 ### [Postman](https://www.postman.com)
 
 > Postman is the platform where teams build those APIs together. With built-in support for the Model Context Protocol (MCP), Postman helps you design, test, and manage APIs that power both human workflows and intelligent agents.
+
+### [VsCode](https://code.visualstudio.com)
+
+Shortcuts (custom snippet insertions):
+
+```json
+{
+    "key": "ctrl+m ctrl+b",
+    "command": "editor.action.insertSnippet",
+    "when": "editorTextFocus && !editorReadonly && editorLangId == 'markdown'",
+    "args":{
+        "snippet":"**$TM_SELECTED_TEXT**"
+    }
+},
+{
+    "key": "ctrl+m ctrl+i",
+    "command": "editor.action.insertSnippet",
+    "when": "editorTextFocus && !editorReadonly && editorLangId == 'markdown'",
+    "args":{
+        "snippet":"*$TM_SELECTED_TEXT*"
+    }
+},
+{
+    "key": "ctrl+m ctrl+q",
+    "command": "editor.action.insertSnippet",
+    "when": "editorTextFocus && !editorReadonly && editorLangId == 'markdown'",
+    "args":{
+        "snippet":"`$TM_SELECTED_TEXT`"
+    }
+},
+{
+    "key": "ctrl+m ctrl+a",
+    "command": "editor.action.insertSnippet",
+    "when": "editorTextFocus && !editorReadonly && editorLangId == 'markdown'",
+    "args":{
+        "snippet":"```\n$TM_SELECTED_TEXT\n```"
+    }
+}
+```
 
 
 ## Browser
@@ -121,6 +171,28 @@ Best features:
 > Remote access screen and file sharing to your desktop
 
 It includ RDP, SSH, and SFTP client. Pre-installed on Ubuntu.
+
+
+## Text Utilities
+
+### [pdfAnnots](https://github.com/0xabu/pdfannots)
+
+This program extracts annotations (highlights, comments, etc.) from a PDF file, and formats them as Markdown or exports them to JSON. It is primarily intended for use in reviewing submissions to scientific conferences/journals.
+
+**Dockerfile**
+```dockerfile
+FROM python:3.14
+RUN pip install pdfannots
+ENTRYPOINT ["pdfannots"]
+```
+
+Build it with: `docker build -t pdfannots:latest .`
+
+Specify the PDF file in a mounted volume and run the following command:
+
+```bash
+$ docker run --rm -v "./your-file.pdf:/home/your-file.pdf" pdfannots:latest -n 2 --no-group --no-page-labels /home/your-file.pdf | sed -E -e 's/^ \* Page #[0-9]+ .*$/\-\-\-/' -e 's/^   > //'
+```
 
 ## Backup
 
