@@ -191,7 +191,7 @@ Build it with: `docker build -t pdfannots:latest .`
 Specify the PDF file in a mounted volume and run the following command:
 
 ```bash
-$ docker run --rm -v "./your-file.pdf:/home/your-file.pdf" pdfannots:latest -n 2 --no-group --no-page-labels /home/your-file.pdf | sed -E -e 's/^ \* Page #[0-9]+ .*$/\-\-\-/' -e 's/^   > //'
+$ docker run --rm -v "./your-file.pdf:/home/your-file.pdf" pdfannots:latest -n 2 --no-group --no-page-labels --format json /home/your-file.pdf | jq -r '.[].text' | xargs -I{} echo -e "{}\n\n---\n"
 ```
 
 ## Backup

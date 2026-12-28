@@ -42,12 +42,11 @@ Create the `.devcontainer/devcontainer.json` file with the following content (**
 ```json
 {
     "name": "vscode-name-of-your-project",
-    // Replace "build" section with the "image" as commented if you want to use
-    // the already available Docker image
-    // "image": "maluz/latex-vscode",
-    "build": {
-        "dockerfile": "Dockerfile"
-    },
+    // Replace "image" section with the "build" section if you want to customize the Docker image
+    "image": "maluz/latex-vscode",
+    // "build": {
+    //     "dockerfile": "Dockerfile"
+    // },
     "customizations": {
         "vscode": {
             "extensions": ["james-yu.latex-workshop"],
@@ -108,6 +107,60 @@ Additionally, you could create a VSCode task to clean the output folder. Create 
 ```
 
 Set a shortcut for running a task (`workbench.action.tasks.runTask`).
+
+---
+
+## Add Zotero MCP
+
+Zotero MCP allows VsCode to access your Zotero library through the local endpoint, which can be enabled by following [this guide](https://www.zotero.org/support/dev/web_api/v3/local_api). To install the MCP client inside devcontainer, create a `.devcontainer/Dockerfile` file with the following content:
+
+```Dockerfile
+FROM maluz/latex-vscode:latest
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+RUN <<EOF
+    uv tool install zotero-mcp-server
+    uv tool install zotero-mcp-server[pdf]
+EOF
+```
+
+And modify the `devcontainer.json` file to use this new Dockerfile:
+
+```json
+{
+    "name": "vscode-name-of-your-project",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": "."
+    },
+    "runArgs": ["--network=host"],
+    ...
+}
+```
+
+The network host is necessary to allow the container to access the Zotero MCP server running on the host machine. You could alternatively attach the extra host `host.docker.internal`.
+
+Then add the following `.mcp.json` file to the workspace root folder:
+
+```json
+{
+	"mcpServers": {
+		"zotero": {
+			"type": "stdio",
+			"command": "zotero-mcp",
+			"args": [
+				"serve",
+				"--transport",
+				"stdio"
+			],
+			"env": {
+				"ZOTERO_LOCAL": "true"
+			}
+		}
+	}
+}
+```
 
 ---
 
